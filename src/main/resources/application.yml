@@ -1,5 +1,6 @@
 server:
-  port: ${SERVER_PORT:8080}
+  # Cloud platforms (Render, Railway, Heroku) inject PORT; SERVER_PORT remains the local override.
+  port: ${PORT:${SERVER_PORT:8080}}
   shutdown: graceful
   compression:
     enabled: true

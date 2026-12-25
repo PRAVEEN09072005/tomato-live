@@ -23,6 +23,11 @@ class SecurityDocsAndEvalIntegrationTest extends IntegrationTestBase {
 
     @Test
     void interactiveOpenApiDocsArePubliclyServed() {
+        HttpResult home = get("/", null);
+        assertEquals(200, home.status(), "GET / should redirect to the public Swagger UI");
+        assertTrue(home.body().toLowerCase().contains("swagger"),
+                "the root URL should land on Swagger UI");
+
         HttpResult docs = get("/docs", null);
         assertEquals(200, docs.status(), "GET /docs should serve Swagger UI (possibly after redirect)");
         String html = docs.body().toLowerCase();

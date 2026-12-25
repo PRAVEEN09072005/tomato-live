@@ -21,6 +21,7 @@ USER tomato
 COPY --from=build /workspace/target/tomato-live.jar /app/tomato-live.jar
 
 EXPOSE 8080
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseG1GC"
+# Tuned for small containers (e.g. Render free 512 MB): modest heap, low-overhead GC, small stacks.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -Djava.awt.headless=true"
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/tomato-live.jar"]
