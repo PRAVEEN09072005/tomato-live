@@ -1,0 +1,10 @@
+# Normalize text files in the repository; keep scripts and launchers in their native line endings.
+* text=auto
+*.sh text eol=lf
+mvnw text eol=lf
+scripts/simulate text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jar binary

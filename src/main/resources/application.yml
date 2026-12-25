@@ -1,0 +1,120 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+
+spring:
+  application:
+    name: tomato-live
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:${DATABASE_URL:jdbc:postgresql://localhost:5432/tomato_live}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:tomato}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:tomato}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: tomato-live-pool
+      maximum-pool-size: ${DB_POOL_SIZE:30}
+      minimum-idle: 5
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:${REDIS_HOST:localhost}}
+      port: ${SPRING_DATA_REDIS_PORT:${REDIS_PORT:6379}}
+      password: ${SPRING_DATA_REDIS_PASSWORD:${REDIS_PASSWORD:}}
+      timeout: 2s
+      connect-timeout: 2s
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+      fail-on-empty-beans: false
+  mvc:
+    problemdetails:
+      enabled: false
+    async:
+      # SSE connections are long lived; SseEmitter is created with timeout 0.
+      request-timeout: 3600000
+  task:
+    scheduling:
+      pool:
+        size: 4
+      thread-name-prefix: tomato-scheduler-
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /docs
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+    try-it-out-enabled: true
+    with-credentials: false
+  default-produces-media-type: application/json
+  paths-to-match: /api/**
+  packages-to-scan: com.tomatolive
+
+tomato:
+  jwt:
+    # Override in production. HS256 requires at least 32 bytes of key material.
+    secret: ${JWT_SECRET:tomato-live-development-jwt-secret-change-me-0123456789abcdef}
+    ttl-seconds: ${JWT_TTL_SECONDS:86400}
+  payment:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:whsec_aiopen_r2_test}
+    tolerance-seconds: ${PAYMENT_WEBHOOK_TOLERANCE_SECONDS:300}
+  rider:
+    location-ping-seconds: ${RIDER_LOCATION_PING_SECONDS:5}
+    online-ttl-seconds: ${RIDER_ONLINE_TTL_SECONDS:60}
+    geo-key: ${RIDER_GEO_KEY:riders:geo}
+    online-key-prefix: ${RIDER_ONLINE_KEY_PREFIX:rider:online:}
+  dispatch:
+    enabled: ${DISPATCH_ENABLED:true}
+    offer-timeout-seconds: ${DISPATCH_OFFER_TIMEOUT_SECONDS:30}
+    radius-km: ${DISPATCH_RADIUS_KM:5}
+    candidate-limit: ${DISPATCH_CANDIDATE_LIMIT:100}
+    poll-interval-ms: ${DISPATCH_POLL_INTERVAL_MS:150}
+    expiry-interval-ms: ${DISPATCH_EXPIRY_INTERVAL_MS:200}
+    retry-scan-interval-ms: ${DISPATCH_RETRY_SCAN_INTERVAL_MS:1000}
+    retry-window-minutes: ${DISPATCH_RETRY_WINDOW_MINUTES:30}
+    queue-key: ${DISPATCH_QUEUE_KEY:dispatch:queue}
+    queued-set-key: ${DISPATCH_QUEUED_SET_KEY:dispatch:queued}
+  tracking:
+    rider-speed-kmh: ${RIDER_SPEED_KMH:20}
+    heartbeat-interval-ms: ${TRACKING_HEARTBEAT_INTERVAL_MS:15000}
+  support:
+    kitchen-prep-delay-seconds: ${SUPPORT_KITCHEN_PREP_DELAY_SECONDS:300}
+    transit-grace-seconds: ${SUPPORT_TRANSIT_GRACE_SECONDS:60}
+    dispatch-timeout-seconds: ${SUPPORT_DISPATCH_TIMEOUT_SECONDS:45}
+    handover-seconds: ${SUPPORT_HANDOVER_SECONDS:120}
+  demo-data:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  eval:
+    enabled: ${ENABLE_EVAL_HOOKS:false}
+
+logging:
+  level:
+    root: INFO
+    com.tomatolive: INFO
+    org.springframework.jdbc.core: WARN

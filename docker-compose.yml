@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tomato-live-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tomato_live
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomato}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato -d tomato_live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+
+  redis:
+    image: redis:7-alpine
+    container_name: tomato-live-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tomato-live-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tomato_live
+      SPRING_DATASOURCE_USERNAME: tomato
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-tomato}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-tomato-live-development-jwt-secret-change-me-0123456789abcdef}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_aiopen_r2_test}
+      ENABLE_EVAL_HOOKS: ${ENABLE_EVAL_HOOKS:-true}
+      DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-true}
+      DISPATCH_OFFER_TIMEOUT_SECONDS: ${DISPATCH_OFFER_TIMEOUT_SECONDS:-30}
+      DISPATCH_RADIUS_KM: ${DISPATCH_RADIUS_KM:-5}
+      RIDER_ONLINE_TTL_SECONDS: ${RIDER_ONLINE_TTL_SECONDS:-60}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  postgres_data:
+  redis_data:

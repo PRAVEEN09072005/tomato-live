@@ -1,0 +1,15 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+.metadata/
+.env
+*.log
+__pycache__/
+*.pyc
+.DS_Store

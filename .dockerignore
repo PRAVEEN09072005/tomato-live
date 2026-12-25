@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+.metadata/
+.vscode/
+*.iml
+*.log
+.env
+__pycache__/
+*.pyc
