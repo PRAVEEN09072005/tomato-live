@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven settings used by the Docker build.
+
+  Maven Central rate-limits shared cloud build IPs (HTTP 429 "Too Many Requests"), which made
+  Render's first Docker build fail while resolving spring-boot-starter-parent. Google's official
+  Maven Central mirror serves the same artifacts from the same cloud network (Render builds on
+  Google Cloud), so the build resolves dependencies through it instead of hitting the throttled
+  endpoint directly.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <name>Google Cloud Maven Central mirror</name>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
